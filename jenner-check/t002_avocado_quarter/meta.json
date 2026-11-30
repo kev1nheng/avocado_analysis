@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_avocado_quarter",
+  "source_file": "SAS Model/Avocado_Quarter.sas",
+  "source_blob_sha": "a722c2a6dc72167a4019efe53908fbc94b0ec46c",
+  "source_commit": "9a291e452fc196a73d48941f218183e34fae7ab8",
+  "notes": "Analysis section of the Enterprise Guide export (aggregation to quarterly means); the EG ODS/GOPTIONS wrapper is left out and the work.avocado import is replaced by a 57-row Albany sample in autoexec.sas."
+}

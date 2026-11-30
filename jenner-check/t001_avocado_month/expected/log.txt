@@ -1,0 +1,213 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock input standing in for the Enterprise Guide import of avocado.csv (Albany, conventional, every third week) */
+5          data work.avocado;
+6          infile datalines dsd truncover;
+7          input Date :yymmdd10. Total_Volume _4046 _4225 _4770 Total_Bags Small_Bags Large_Bags XLarge_Bags;
+8          format Date yymmdd10.;
+9          datalines;
+67         ;
+68         run;
+NOTE: DATA WORK.AVOCADO
+
+NOTE: Processing inline DATALINES (57 lines)
+
+NOTE: The data set WORK.AVOCADO has 57 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+69
+70         /* Code needed to monthly aggregation */
+71
+72         proc sql;
+73         create table avocado_t as
+74         select Date, mean(Total_Volume) as Total_Volume,
+75         mean(_4046) as small_size, mean(_4225) as large_size,
+76         mean(_4770) as xlarge_size,
+77         mean(Total_Bags) as Total_Bags,
+78         mean(Small_Bags) as Small_Bags,
+79         mean(Large_Bags) as Large_Bags, mean(XLarge_Bags) as XLarge_Bags
+80         from work.avocado
+81         group by Date;
+82         quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.AVOCADO_T created.
+NOTE: PROC SQL statement used.
+83
+84         data work.avocado_t;
+85         set work.avocado_t;
+86         Q = qtr(Date);
+87         Y = year(Date);
+88         M = month(Date);
+89         D = day(Date);
+90         quarter = Date;
+91         week = Date;
+92         format Date date9.;
+93         format week weekw.;
+94         format quarter yyq.;
+95         run;
+NOTE: DATA WORK.AVOCADO_T
+
+
+NOTE: There were 57 observations read from the data set WORK.AVOCADO_T.
+NOTE: The data set WORK.AVOCADO_T has 57 observations and 15 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+96
+97
+98         /* SQL code to aggregate in month, I had to export manually in excel to combime them */
+99         proc sql;
+100        create table avocado_t01 as
+101        select M, mean(Total_Volume) as Total_Volume,
+102        mean(small_size) as small_size, mean(large_size) as large_size,
+103        mean(xlarge_size) as xlarge_size,
+104        mean(Total_Bags) as Total_Bags,
+105        mean(Small_Bags) as Small_Bags,
+106        mean(Large_Bags) as Large_Bags, mean(XLarge_Bags) as XLarge_Bags
+107        from work.avocado_t
+108        where Y = 2015
+109        group by M;
+110        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.AVOCADO_T01 created.
+NOTE: PROC SQL statement used.
+111
+112        proc sql;
+113        create table avocado_t02 as
+114        select M, mean(Total_Volume) as Total_Volume,
+115        mean(small_size) as small_size, mean(large_size) as large_size,
+116        mean(xlarge_size) as xlarge_size,
+117        mean(Total_Bags) as Total_Bags,
+118        mean(Small_Bags) as Small_Bags,
+119        mean(Large_Bags) as Large_Bags, mean(XLarge_Bags) as XLarge_Bags
+120        from work.avocado_t
+121        where Y = 2016
+122        group by M;
+123        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.AVOCADO_T02 created.
+NOTE: PROC SQL statement used.
+124
+125        proc sql;
+126        create table avocado_t03 as
+127        select M, mean(Total_Volume) as Total_Volume,
+128        mean(small_size) as small_size, mean(large_size) as large_size,
+129        mean(xlarge_size) as xlarge_size,
+130        mean(Total_Bags) as Total_Bags,
+131        mean(Small_Bags) as Small_Bags,
+132        mean(Large_Bags) as Large_Bags, mean(XLarge_Bags) as XLarge_Bags
+133        from work.avocado_t
+134        where Y = 2017
+135        group by M;
+136        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.AVOCADO_T03 created.
+NOTE: PROC SQL statement used.
+137
+138        proc sql;
+139        create table avocado_t04 as
+140        select M, mean(Total_Volume) as Total_Volume,
+141        mean(small_size) as small_size, mean(large_size) as large_size,
+142        mean(xlarge_size) as xlarge_size,
+143        mean(Total_Bags) as Total_Bags,
+144        mean(Small_Bags) as Small_Bags,
+145        mean(Large_Bags) as Large_Bags, mean(XLarge_Bags) as XLarge_Bags
+146        from work.avocado_t
+147        where Y = 2018
+148        group by M;
+149        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.AVOCADO_T04 created.
+NOTE: PROC SQL statement used.
+150
+151        proc sql;
+152        create table avocado_2018 as
+153        select 2018 as Year,M as Month,small_size, large_size, xlarge_size,Total_Bags, Small_Bags,XLarge_Bags
+154        from work.avocado_t04;
+155        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.AVOCADO_2018 created.
+NOTE: PROC SQL statement used.
+156
+157        proc sql;
+158        create table avocado_2017 as
+159        select 2017 as Year,M as Month,small_size, large_size, xlarge_size,Total_Bags, Small_Bags,XLarge_Bags
+160        from work.avocado_t03;
+161        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.AVOCADO_2017 created.
+NOTE: PROC SQL statement used.
+162
+163
+164        proc sql;
+165        create table avocado_2016 as
+166        select 2016 as Year,M as Month,small_size, large_size, xlarge_size,Total_Bags, Small_Bags,XLarge_Bags
+167        from work.avocado_t02;
+168        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.AVOCADO_2016 created.
+NOTE: PROC SQL statement used.
+169
+170        proc sql;
+171        create table avocado_2015 as
+172        select 2015 as Year,M as Month,small_size, large_size, xlarge_size,Total_Bags, Small_Bags,XLarge_Bags
+173        from work.avocado_t01;
+174        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.AVOCADO_2015 created.
+NOTE: PROC SQL statement used.
+175
+176        proc sort data=work.avocado_2015;
+177         by Year;
+178         run;
+NOTE: PROC SORT data=WORK.AVOCADO_2015
+
+NOTE: There were 12 observations read from the data set WORK.AVOCADO_2015.
+NOTE: The data set WORK.AVOCADO_2015 has 12 observations and 8 variables.
+NOTE: PROC SORT statement used.
+179
+180         proc sort data=work.avocado_2016;
+181         by Year;
+182         run;
+NOTE: PROC SORT data=WORK.AVOCADO_2016
+
+NOTE: There were 12 observations read from the data set WORK.AVOCADO_2016.
+NOTE: The data set WORK.AVOCADO_2016 has 12 observations and 8 variables.
+NOTE: PROC SORT statement used.
+183
+184         proc sort data=work.avocado_2017;
+185         by Year;
+186         run;
+NOTE: PROC SORT data=WORK.AVOCADO_2017
+
+NOTE: There were 12 observations read from the data set WORK.AVOCADO_2017.
+NOTE: The data set WORK.AVOCADO_2017 has 12 observations and 8 variables.
+NOTE: PROC SORT statement used.
+187
+188          proc sort data=work.avocado_2018;
+189         by Year;
+190         run;
+NOTE: PROC SORT data=WORK.AVOCADO_2018
+
+NOTE: There were 3 observations read from the data set WORK.AVOCADO_2018.
+NOTE: The data set WORK.AVOCADO_2018 has 3 observations and 8 variables.
+NOTE: PROC SORT statement used.
+191
+192         proc print data=avocado_2015;
+193         run;
+NOTE: PROC PRINT data=WORK.AVOCADO_2015
+
+NOTE: PROC PRINT completed: 12 observations printed, 8 variables
+194
